@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC GANG DB — by Wesss</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --bg:       #060609;
+  --bg2:      #0c0c14;
+  --bg3:      #12121e;
+  --card:     #0f0f1a;
+  --card2:    #161625;
+  --border:   #1e1e32;
+  --border2:  #2a2a44;
+  --red:      #e63946;
+  --red2:     #ff4d5a;
+  --gold:     #f4a261;
+  --gold2:    #ffd166;
+  --blue:     #4361ee;
+  --cyan:     #4cc9f0;
+  --green:    #2dc653;
+  --purple:   #7b2fbe;
+  --text:     #c8c8e0;
+  --dim:      #55556a;
+  --dim2:     #7a7a95;
+  --white:    #f0f0ff;
+
+  /* gang colors */
+  --blood:    #c1121f;
+  --crip:     #023e8a;
+  --trini:    #0f7b45;
+  --brim:     #e76f51;
+  --mixed:    #6a0572;
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--red), var(--purple)); border-radius: 10px; }
+
+/* Selection */
+::selection { background: rgba(230,57,70,.3); color: #fff; }
+
+/* ═══════════════════════════════════════
+   BACKGROUND GRID + PARTICLES
+═══════════════════════════════════════ */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   NOTIFICATION TOAST
+═══════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--green);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  padding: 12px 20px;
+  z-index: 9999;
+  transform: translateX(200%);
+  transition: transform .4s cubic-bezier(.16,1,.3,1);
+  max-width: 300px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.6);
+}
+#toast.show { transform: translateX(0); }
+#toast.err  { border-left-color: var(--red); }
+
+/* ═══════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════ */
+#topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  height: 52px;
+  background: rgba(6,6,9,.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 4px;
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(230,57,70,.5);
+}
+.nav-links {
+  display: flex; gap: 4px; align-items: center;
+}
+.nav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 6px 14px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+}
+.nav-btn:hover, .nav-btn.active {
+  border-color: var(--border2);
+  color: var(--white);
+  background: var(--bg3);
+}
+.nav-btn.primary {
+  background: linear-gradient(135deg, var(--red) 0%, #a01020 100%);
+  border-color: var(--red);
+  color: #fff;
+}
+.nav-btn.primary:hover { opacity: .85; }
+
+/* Owner badge */
+.owner-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, rgba(230,57,70,.15), rgba(123,47,190,.15));
+  border: 1px solid rgba(230,57,70,.3);
+  padding: 5px 12px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.owner-dot {
+  width: 7px; height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 0 rgba(45,198,83,.6); }
+  50% { box-shadow: 0 0 0 5px rgba(45,198,83,0); }
+}
+
+/* ═══════════════════════════════════════
+   HERO / HEADER
+═══════════════════════════════════════ */
+#hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 80px 24px 60px;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 30%, rgba(230,57,70,.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(123,47,190,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 70%, rgba(67,97,238,.06) 0%, transparent 60%);
+}
+
+/* Animated grid lines */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: .4;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, #000 30%, transparent 80%);
+}
+
+.hero-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  animation: fadeDown .8s ease both;
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 14vw, 140px);
+  letter-spacing: 10px;
+  line-height: .9;
+  color: #fff;
+  text-align: center;
+  text-shadow:
+    0 0 60px rgba(230,57,70,.4),
+    0 0 120px rgba(230,57,70,.2),
+    0 6px 0 #6a0010;
+  animation: fadeDown .9s ease .1s both;
+  position: relative;
+}
+
+.hero-title span {
+  background: linear-gradient(135deg, var(--red) 0%, var(--gold) 50%, var(--red2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--dim2);
+  margin-top: 16px;
+  text-align: center;
+  animation: fadeDown .9s ease .2s both;
+}
+
+.hero-pills {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 28px;
+  animation: fadeDown .9s ease .3s both;
+}
+
+.pill {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 5px 14px;
+  letter-spacing: 2px;
+  transition: all .2s;
+}
+.pill:hover { border-color: var(--red); color: var(--text); }
+.pill.hot { border-color: rgba(230,57,70,.5); color: var(--gold); }
+
+.hero-scroll {
+  position: absolute; bottom: 32px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  animation: fadeDown .9s ease .5s both;
+  opacity: .4;
+}
+.scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, transparent, var(--red), transparent);
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse {
+  0%,100% { opacity: .3; transform: scaleY(.7); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ═══════════════════════════════════════
+   STATS TICKER
+═══════════════════════════════════════ */
+#stats-bar {
+  position: relative; z-index: 2;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  overflow: hidden;
+}
+.ticker-wrap {
+  display: flex;
+  animation: ticker 30s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 16px;
+  padding: 14px 40px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--dim2);
+  letter-spacing: 2px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ticker-item strong { color: var(--gold); }
+.ticker-sep { color: var(--red); }
+@keyframes ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════ */
+#app {
+  position: relative; z-index: 2;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* ═══════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════ */
+.section-header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 48px 0 24px;
+}
+.section-num {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--red);
+  opacity: .6;
+  letter-spacing: 2px;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 6px;
+  color: var(--white);
+}
+.section-line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+.section-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════
+   SEARCH + FILTERS
+═══════════════════════════════════════ */
+#search-section {
+  position: sticky; top: 52px; z-index: 100;
+  background: rgba(6,6,9,.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  margin: 0 -24px;
+  padding-left: 24px; padding-right: 24px;
+}
+.search-row {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.search-box {
+  position: relative; flex: 1; min-width: 200px;
+}
+.search-box::before {
+  content: '⌕';
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--dim); font-size: 18px;
+}
+#searchInput {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  padding: 9px 12px 9px 36px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  letter-spacing: 1px;
+}
+#searchInput:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(230,57,70,.1);
+}
+#searchInput::placeholder { color: var(--dim); }
+
+.filter-row {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.filt {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 7px 14px;
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.filt:hover { border-color: var(--border2); color: var(--text); }
+.filt.on { background: var(--red); border-color: var(--red); color: #fff; }
+.filt.blood-f.on  { background: var(--blood); border-color: var(--blood); }
+.filt.crip-f.on   { background: #1a56db; border-color: #1a56db; }
+.filt.trini-f.on  { background: var(--trini); border-color: var(--trini); }
+.filt.mixed-f.on  { background: var(--mixed); border-color: var(--mixed); }
+
+#result-count {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════
+   GANG GRID
+═══════════════════════════════════════ */
+.gang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1px;
+  background: var(--border);
+}
+
+/* ═══════════════════════════════════════
+   GANG CARD
+═══════════════════════════════════════ */
+.gcard {
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+  transition: background .2s;
+  animation: cardIn .5s ease both;
+}
+.gcard:hover { background: var(--card2); }
+
+/* left accent bar */
+.gcard::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  opacity: .6;
+  transition: opacity .2s;
+}
+.gcard:hover::before { opacity: 1; }
+.gcard.blood-t::before { background: var(--blood); }
+.gcard.crip-t::before  { background: #1a56db; }
+.gcard.trini-t::before { background: var(--trini); }
+.gcard.mixed-t::before { background: linear-gradient(to bottom, var(--blood), var(--purple), #1a56db); }
+
+/* top glow on hover */
+.gcard::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.gcard:hover::after { opacity: 1; }
+.gcard.blood-t::after { background: linear-gradient(90deg, transparent, var(--blood), transparent); }
+.gcard.crip-t::after  { background: linear-gradient(90deg, transparent, #1a56db, transparent); }
+.gcard.trini-t::after { background: linear-gradient(90deg, transparent, var(--trini), transparent); }
+.gcard.mixed-t::after { background: linear-gradient(90deg, transparent, var(--purple), var(--blood), transparent); }
+
+/* card head */
+.ch {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 18px 20px 16px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+.ch-icon {
+  font-size: 30px; flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(255,200,0,.25));
+  line-height: 1;
+  margin-top: 2px;
+}
+.ch-info { flex: 1; min-width: 0; }
+.ch-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 21px;
+  letter-spacing: 2px;
+  color: var(--white);
+  line-height: 1.1;
+}
+.ch-sym {
+  font-size: 13px;
+  color: var(--dim2);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.ch-badges {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px;
+}
+.badge-type {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.badge-type.b { background: rgba(193,18,31,.2); color: #ff8080; border: 1px solid rgba(193,18,31,.3); }
+.badge-type.c { background: rgba(26,86,219,.2); color: #80aaff; border: 1px solid rgba(26,86,219,.3); }
+.badge-type.t { background: rgba(15,123,69,.2); color: #80ffaa; border: 1px solid rgba(15,123,69,.3); }
+.badge-type.m { background: rgba(106,5,114,.2); color: #d480ff; border: 1px solid rgba(106,5,114,.3); }
+
+.ch-arrow {
+  font-size: 10px;
+  color: var(--dim);
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  flex-shrink: 0;
+  margin-top: 6px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.gcard.open .ch-arrow { transform: rotate(180deg); }
+
+/* card body */
+.cb {
+  display: none;
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+  animation: bodyIn .25s ease;
+}
+.gcard.open .cb { display: block; }
+
+@keyframes bodyIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* info blocks inside card */
+.ib { margin-bottom: 16px; }
+.ib:last-child { margin-bottom: 0; }
+
+.ib-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ib-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+
+.ib-val { font-size: 14px; color: var(--text); line-height: 1.6; font-weight: 400; }
+.ib-val.ally { color: #5adb8a; }
+.ib-val.opp  { color: #ff7070; }
+
+/* tags */
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  background: rgba(255,255,255,.03);
+  color: var(--text);
+  letter-spacing: .5px;
+  line-height: 1.5;
+}
+.tag.blood { border-color: rgba(193,18,31,.4); color: #ff8a8a; background: rgba(193,18,31,.08); }
+.tag.crip  { border-color: rgba(26,86,219,.4); color: #80b0ff; background: rgba(26,86,219,.08); }
+.tag.trini { border-color: rgba(15,123,69,.4); color: #80ffb0; background: rgba(15,123,69,.08); }
+.tag.brim  { border-color: rgba(231,111,81,.4); color: #ffbb80; background: rgba(231,111,81,.08); }
+.tag.smm   { border-color: rgba(76,201,240,.4); color: #a0e8ff; background: rgba(76,201,240,.08); }
+
+/* members */
+.members { display: flex; flex-wrap: wrap; gap: 4px; }
+.mem {
+  font-size: 12px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  color: var(--dim2);
+  transition: all .15s;
+  cursor: default;
+  letter-spacing: .3px;
+}
+.mem:hover { color: var(--gold2); border-color: var(--border2); background: rgba(244,162,97,.06); }
+.mem.rip   { color: #555568; text-decoration: line-through; opacity: .7; }
+.mem.locked { color: #4da3ff; border-color: rgba(77,163,255,.2); }
+.mem.king   { color: var(--gold); border-color: rgba(244,162,97,.3); }
+
+/* ═══════════════════════════════════════
+   COMMENTS SECTION
+═══════════════════════════════════════ */
+#comments-section {
+  margin-top: 60px;
+  border-top: 1px solid var(--border);
+  padding-top: 40px;
+}
+.comments-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 6px;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.comments-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  margin-bottom: 28px;
+}
+
+/* Comment form */
+.cform {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 24px;
+  margin-bottom: 28px;
+}
+.cform-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.cform input, .cform select, .cform textarea {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  padding: 9px 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  width: 100%;
+}
+.cform input:focus, .cform select:focus, .cform textarea:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(230,57,70,.08);
+}
+.cform input::placeholder, .cform textarea::placeholder { color: var(--dim); }
+.cform textarea { min-height: 90px; resize: vertical; }
+.cform select option { background: var(--bg2); }
+.cform-hint {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+.submit-btn {
+  background: linear-gradient(135deg, var(--red) 0%, #a01020 100%);
+  border: none;
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  padding: 10px 32px;
+  cursor: pointer;
+  transition: opacity .2s, transform .15s;
+}
+.submit-btn:hover { opacity: .85; transform: translateY(-1px); }
+.submit-btn:active { transform: translateY(0); }
+
+/* Comment list */
+#comment-list { display: flex; flex-direction: column; gap: 12px; }
+.comment-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border2);
+  padding: 16px 20px;
+  position: relative;
+  transition: border-left-color .2s;
+  animation: cardIn .4s ease;
+}
+.comment-card:hover { border-left-color: var(--red); }
+.comment-card.admin-com { border-left-color: var(--gold); }
+.comment-card.mod-com   { border-left-color: var(--cyan); }
+.comment-card.owner-com { border-left-color: var(--red); background: rgba(230,57,70,.04); }
+
+.cc-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.cc-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: var(--white);
+}
+.rank-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 2px 8px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.rank-owner { background: rgba(230,57,70,.2); color: var(--red2); border: 1px solid rgba(230,57,70,.4); }
+.rank-admin { background: rgba(244,162,97,.2); color: var(--gold2); border: 1px solid rgba(244,162,97,.4); }
+.rank-mod   { background: rgba(76,201,240,.2); color: var(--cyan); border: 1px solid rgba(76,201,240,.4); }
+.rank-user  { background: rgba(255,255,255,.05); color: var(--dim2); border: 1px solid var(--border); }
+
+.cc-time {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  margin-left: auto;
+  letter-spacing: 1px;
+}
+.cc-type {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 1px 7px;
+  border: 1px solid var(--border2);
+  color: var(--dim2);
+  letter-spacing: 1px;
+}
+.cc-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.cc-delete {
+  position: absolute; right: 14px; bottom: 12px;
+  background: transparent;
+  border: 1px solid rgba(230,57,70,.2);
+  color: rgba(230,57,70,.4);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 3px 10px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all .2s;
+  display: none;
+}
+.cc-delete:hover { background: rgba(230,57,70,.1); color: var(--red); border-color: var(--red); }
+
+/* ═══════════════════════════════════════
+   ADMIN PANEL
+═══════════════════════════════════════ */
+#admin-overlay {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+#admin-overlay.open { display: flex; }
+
+#admin-panel {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-top: 3px solid var(--gold);
+  width: 100%; max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: panelIn .35s cubic-bezier(.16,1,.3,1);
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: scale(.95) translateY(-20px); }
+  to   { opacity: 1; transform: scale(1)  translateY(0); }
+}
+
+.admin-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--bg3); z-index: 1;
+}
+.admin-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: var(--gold);
+}
+.admin-close {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.admin-close:hover { border-color: var(--red); color: var(--red); }
+
+.admin-body { padding: 24px; }
+
+/* Login */
+#admin-login, #admin-dash { }
+#admin-dash { display: none; }
+
+.admin-section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--white);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-field { margin-bottom: 12px; }
+.admin-field label {
+  display: block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim2);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.admin-field input, .admin-field select, .admin-field textarea {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  padding: 9px 14px;
+  outline: none;
+  width: 100%;
+  transition: border-color .2s;
+}
+.admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus {
+  border-color: var(--gold);
+}
+.admin-field textarea { min-height: 80px; resize: vertical; }
+
+.admin-btn {
+  background: linear-gradient(135deg, var(--gold) 0%, #c07a30 100%);
+  border: none;
+  color: var(--bg);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  padding: 10px 32px;
+  cursor: pointer;
+  transition: opacity .2s;
+  margin-top: 4px;
+}
+.admin-btn:hover { opacity: .85; }
+.admin-btn.danger {
+  background: linear-gradient(135deg, var(--red) 0%, #801018 100%);
+  color: #fff;
+}
+.admin-btn.blue {
+  background: linear-gradient(135deg, #4361ee 0%, #1a2a9a 100%);
+  color: #fff;
+}
+
+/* Admin tabs */
+.admin-tabs { display: flex; gap: 0; margin-bottom: 24px; }
+.atab {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 8px 18px;
+  cursor: pointer;
+  letter-spacing: 1.5px;
+  transition: all .2s;
+  flex: 1; text-align: center;
+}
+.atab.on { background: var(--bg3); color: var(--gold); border-color: var(--gold); }
+
+.admin-tab-content { display: none; }
+.admin-tab-content.on { display: block; }
+
+/* comment moderation table */
+.mod-table { width: 100%; border-collapse: collapse; }
+.mod-table th {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+.mod-table td {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.mod-table tr:hover td { background: rgba(255,255,255,.02); }
+.mod-action {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--dim2);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 3px 8px;
+  cursor: pointer;
+  margin-right: 4px;
+  transition: all .15s;
+}
+.mod-action.del:hover { border-color: var(--red); color: var(--red); }
+.mod-action.pin:hover { border-color: var(--gold); color: var(--gold); }
+
+/* rank list */
+.rank-list { display: flex; flex-direction: column; gap: 8px; }
+.rank-row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+}
+.rank-row-name { flex: 1; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px; }
+.rank-select {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  letter-spacing: 1px;
+  outline: none;
+}
+
+/* ═══════════════════════════════════════
+   COPYRIGHT FOOTER
+═══════════════════════════════════════ */
+#footer {
+  position: relative; z-index: 2;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 40px 24px 30px;
+}
+.footer-inner {
+  max-width: 1300px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+}
+.footer-brand .fb-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 5px;
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(230,57,70,.4);
+}
+.footer-brand .fb-owner {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+.footer-brand .fb-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  margin-top: 8px;
+  line-height: 1.8;
+}
+.footer-col-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim2);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.footer-link {
+  display: block;
+  font-size: 13px;
+  color: var(--dim2);
+  text-decoration: none;
+  padding: 3px 0;
+  transition: color .15s;
+  cursor: pointer;
+}
+.footer-link:hover { color: var(--text); }
+
+.copyright-bar {
+  max-width: 1300px; margin: 32px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px;
+}
+.copyright-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1.5px;
+}
+.copyright-text strong { color: var(--gold); }
+.copyright-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.cpbadge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  color: var(--dim2);
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════
+   ANIMATIONS (global)
+═══════════════════════════════════════ */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* stagger cards */
+.gcard:nth-child(1)  { animation-delay: .04s }
+.gcard:nth-child(2)  { animation-delay: .08s }
+.gcard:nth-child(3)  { animation-delay: .12s }
+.gcard:nth-child(4)  { animation-delay: .16s }
+.gcard:nth-child(5)  { animation-delay: .20s }
+.gcard:nth-child(6)  { animation-delay: .24s }
+.gcard:nth-child(7)  { animation-delay: .28s }
+.gcard:nth-child(8)  { animation-delay: .32s }
+.gcard:nth-child(9)  { animation-delay: .36s }
+.gcard:nth-child(10) { animation-delay: .40s }
+.gcard:nth-child(11) { animation-delay: .44s }
+.gcard:nth-child(12) { animation-delay: .48s }
+.gcard:nth-child(13) { animation-delay: .52s }
+.gcard:nth-child(14) { animation-delay: .56s }
+.gcard:nth-child(15) { animation-delay: .60s }
+
+.gcard.hidden { display: none !important; }
+
+/* ═══════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════ */
+@media (max-width: 700px) {
+  .gang-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .hero-title { letter-spacing: 4px; }
+  .admin-tabs { flex-wrap: wrap; }
+  .copyright-bar { flex-direction: column; }
+  .nav-links { gap: 2px; }
+  .nav-btn { padding: 5px 9px; font-size: 10px; }
+  .owner-badge { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND CANVAS (animated particles) -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ═══════════════ TOP NAV ═══════════════ -->
+<nav id="topnav">
+  <div class="nav-logo">NYC·DB</div>
+  <div class="nav-links">
+    <a class="nav-btn" href="#gangs-section" onclick="scrollTo('gangs-section')">GANGS</a>
+    <a class="nav-btn" href="#comments-section" onclick="scrollTo('comments-section')">COMMENTS</a>
+    <button class="nav-btn primary" onclick="openAdmin()">⚙ ADMIN</button>
+    <div class="owner-badge">
+      <div class="owner-dot"></div>
+      <span>Wesss <span style="opacity:.5">(⭕🚀/Ⓜ️⭕🅱️)</span> — OWNER</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">// NYC STREET INTELLIGENCE ARCHIVE //</div>
+  <div class="hero-title">NYC<br><span>GANG</span><br>DATABASE</div>
+  <div class="hero-sub">BRONX · HARLEM · UPPER MANHATTAN · WASHINGTON HEIGHTS</div>
+  <div class="hero-pills">
+    <span class="pill hot">⚠️ INFORMATIONAL ONLY</span>
+    <span class="pill">📁 20 DOCUMENTED SETS</span>
+    <span class="pill">🗺️ NYC METRO AREA</span>
+    <span class="pill">🔒 READ-ONLY PUBLIC</span>
+    <span class="pill">© Wesss (⭕🚀/Ⓜ️⭕🅱️)</span>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--dim)">SCROLL</span>
+  </div>
+</section>
+
+<!-- ═══════════════ STATS TICKER ═══════════════ -->
+<div id="stats-bar">
+  <div class="ticker-wrap" id="ticker">
+    <div class="ticker-item"><strong>20</strong> <span class="ticker-sep">//</span> SETS DOCUMENTADOS</div>
+    <div class="ticker-item"><strong>BRONX + HARLEM</strong> <span class="ticker-sep">//</span> UBICACIONES</div>
+    <div class="ticker-item"><strong>BLOODS · CRIPS · TRINITARIOS</strong> <span class="ticker-sep">//</span> TIPOS</div>
+    <div class="ticker-item"><strong>© Wesss (⭕🚀/Ⓜ️⭕🅱️)</strong> <span class="ticker-sep">//</span> OWNER &amp; CREATOR</div>
+    <div class="ticker-item"><strong>GITHUB</strong> <span class="ticker-sep">//</span> OPEN SOURCE DATABASE</div>
+    <div class="ticker-item"><strong>INFORMATIONAL</strong> <span class="ticker-sep">//</span> EDUCATIONAL PURPOSE ONLY</div>
+    <!-- duplicate for seamless loop -->
+    <div class="ticker-item"><strong>20</strong> <span class="ticker-sep">//</span> SETS DOCUMENTADOS</div>
+    <div class="ticker-item"><strong>BRONX + HARLEM</strong> <span class="ticker-sep">//</span> UBICACIONES</div>
+    <div class="ticker-item"><strong>BLOODS · CRIPS · TRINITARIOS</strong> <span class="ticker-sep">//</span> TIPOS</div>
+    <div class="ticker-item"><strong>© Wesss (⭕🚀/Ⓜ️⭕🅱️)</strong> <span class="ticker-sep">//</span> OWNER &amp; CREATOR</div>
+    <div class="ticker-item"><strong>GITHUB</strong> <span class="ticker-sep">//</span> OPEN SOURCE DATABASE</div>
+    <div class="ticker-item"><strong>INFORMATIONAL</strong> <span class="ticker-sep">//</span> EDUCATIONAL PURPOSE ONLY</div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app">
+
+  <!-- SEARCH / FILTER BAR -->
+  <div id="search-section">
+    <div class="search-row">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Buscar gang, miembro, símbolo, ubicación...">
+      </div>
+      <div class="filter-row">
+        <button class="filt on" data-f="all">ALL</button>
+        <button class="filt blood-f" data-f="blood">🩸 BLOODS</button>
+        <button class="filt crip-f" data-f="crip">💧 CRIPS</button>
+        <button class="filt trini-f" data-f="trini">🍍 TRINITARIOS</button>
+        <button class="filt mixed-f" data-f="mixed">🔀 MIXED</button>
+      </div>
+      <span id="result-count"></span>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────
+       SECCIÓN 1: BRONX MIXED SETS
+  ───────────────────────────────────── -->
+  <div id="gangs-section" class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">BRONX SETS</span>
+    <span class="section-line"></span>
+    <span class="section-count">9 SETS</span>
+  </div>
+
+  <div class="gang-grid" id="grid1">
+
+    <!-- 808 BeastGang -->
+    <div class="gcard mixed-t" data-tags="mixed trini crip" data-search="808 beastgang beast order jankiel lil bague g chamo 188st">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">😈</div>
+        <div class="ch-info">
+          <div class="ch-name">808 / BeastGang</div>
+          <div class="ch-sym">😈💚🍍 · 🅿️💰♿</div>
+          <div class="ch-badges">
+            <span class="badge-type t">TRINITARIOS</span>
+            <span class="badge-type m">MIXED</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Around 188th St, Bronx · BeastOrderGang</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag trini">BB7 / Bad Boy Trinitarios 😈💚🍍</span>
+          <span class="tag">Paybacc Crip (minoría) 🅿️💰♿</span>
+        </div>
+        <div class="ib-label">🤝 ALIADOS</div>
+        <div class="ib-val ally" style="font-size:13px">182 ENT 💚🍍 · CMG/157 💚🍍 · YGMG 💚🍍 · VatoLand 〽️🐝💚🍍⛪</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">VAB · LMB/BoomBloxk · SevBlocc/WaltonGang · BedFordPark/202 · KBG · FIP · Shooting Boyz · OKB · 200/Dyckman · BBM · CiscoWorld · 6BC/6BloccCity · 700/TrapStarz</div>
+        <div class="ib-label">⭐ MIEMBROS NOTABLES</div>
+        <div class="members">
+          <span class="mem">Jankiel 😈💚🍍</span>
+          <span class="mem">Lil Bague808 😈💚🍍</span>
+          <span class="mem">G Chamo 😈💚🍍</span>
+          <span class="mem">Leexito Sev 😈💚🍍</span>
+          <span class="mem">Fala157 😈💚🍍</span>
+          <span class="mem rip">Tokyo 808 🕊️ 🅿️💰♿</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GMG / 184 -->
+    <div class="gcard mixed-t" data-tags="mixed blood crip" data-search="getmoneygunnaz gmg 184 jj daflyer shorty rock 183 184 morris ave double g">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">💚</div>
+        <div class="ch-info">
+          <div class="ch-name">GetMoneyGunnaz / 184</div>
+          <div class="ch-sym">💚🐇 · 〽️🐝 · 🐺🎩🅱️ · 🅿️💰♿️ · 4️⃣💤🐻🎯</div>
+          <div class="ch-badges">
+            <span class="badge-type b">BLOODS</span>
+            <span class="badge-type c">CRIPS</span>
+            <span class="badge-type m">MIXED</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">183rd–184th St & Morris Ave, Bronx</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag blood">Bloodhound Brims 🅱️🐺🎩</span>
+          <span class="tag">Makk Balla Family 〽️🐝</span>
+          <span class="tag">Young Gunnaz 💚🐇</span>
+          <span class="tag crip">Paybacc Crips 🅿️💰♿️</span>
+        </div>
+        <div class="ib-label">🔗 CLIQUES</div>
+        <div class="ib-val">Double Drilly 🐻🎯 · Double G 🐻 · 4zz 4️⃣💤</div>
+        <div class="ib-label">🤝 LINKED ALLIES</div>
+        <div class="ib-val ally" style="font-size:13px">Double G (otro lado) · 94Gz · 98Gz · 1300 · ATM · LMB · 800 · RPT · 025 · 181 y más</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">SB · BNS · FIP · OKB · OT3 · 187 · ReyWay · G3RD y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">AJ 🕊️ (BNS) · Puchi 🕊️ (238) · Joey 🕊️ (FIP)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">JJ DaFlyer 🅱️🐺🎩</span>
+          <span class="mem locked">Shorty Rock 🔐💚🐇</span>
+          <span class="mem">Adotty 3.0 🅱️🐺🎩</span>
+          <span class="mem">Jojo B 〽️🐝</span>
+          <span class="mem">Debo Gunz 💚🐇</span>
+          <span class="mem locked">Eddie Gz 🔐🅱️🐺🎩</span>
+          <span class="mem">Lil Drama 💚🐇</span>
+          <span class="mem">Kash Gz 💚🐇</span>
+          <span class="mem">8400 Ways 🅱️🐺🎩</span>
+          <span class="mem">Damage Loc 🅿️💰♿️</span>
+          <span class="mem rip">Prince Gz 🕊️💚🐇</span>
+          <span class="mem rip">Krimz 🕊️💚🐇</span>
+          <span class="mem rip">Beans 🕊️💚🐇</span>
+          <span class="mem rip">Jaytee 🕊️🅱️🐺🎩</span>
+          <span class="mem rip">Screech 🕊️🅿️💰♿️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OnlyThe6ix -->
+    <div class="gcard mixed-t" data-tags="mixed blood trini crip" data-search="onlythe6ix 7ev6ix blastas ot6 gbabynumba6ix crashdot 175 176 macomb">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">6️⃣</div>
+        <div class="ch-info">
+          <div class="ch-name">OnlyThe6ix / 7ev6ix</div>
+          <div class="ch-sym">〽️🐝 · 🅱️🐺🎩 · 💚🍍 · ⛪</div>
+          <div class="ch-badges">
+            <span class="badge-type m">MIXED</span>
+            <span class="badge-type t">TRINITARIOS</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">E 175th–176th St & Macomb Rd, Bronx · aka Blastas</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag">Makk Balla Family (ROB/1326) 〽️🐝</span>
+          <span class="tag blood">BloodHound Brims (G6, minoría) 🅱️🐺🎩</span>
+          <span class="tag trini">Trinitarios (minoría) 💚🍍</span>
+          <span class="tag smm">SexMoneyMurda (minoría) ⛪</span>
+        </div>
+        <div class="ib-label">🔗 ALIANZA</div>
+        <div class="ib-val">Freeman a 7ev6ix (Alianza)</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">170/Sev-0 · ESB HillTop · RecklessPistolToters/47 · Wash$ide/OWA · 94Gz/94Drilly · DNA/DuckNoAction y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Baby JayOh 🕊️ (HillTop) · AB 🕊️ (HillTop)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">GbabyNumba6ix ⛪</span>
+          <span class="mem">2Hottie 〽️🐝</span>
+          <span class="mem locked">DayDay OT6 🔐</span>
+          <span class="mem locked">Crashdot Balla 🔐</span>
+          <span class="mem locked">Ldot Balla 🔐</span>
+          <span class="mem locked">6ix 🔐〽️🐝</span>
+          <span class="mem">Nino Malo 💚🍍</span>
+          <span class="mem">Sha OT6 〽️🐝</span>
+          <span class="mem rip">Nuggs 🕊️🅱️🐺🎩</span>
+          <span class="mem rip">Izzy Rackz 🕊️🅱️🐺🎩</span>
+          <span class="mem rip">HO 🕊️🎱Ⓜ️♿</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The Hav / MHG -->
+    <div class="gcard mixed-t" data-tags="mixed blood crip" data-search="143rd muggakings the hav mhg motthaven french montana yus gz woo lotti">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🐇</div>
+        <div class="ch-info">
+          <div class="ch-name">The Hav / MHG / 143rd MuggaKings</div>
+          <div class="ch-sym">💚🐰 · 🅿💰♿ · 🅱️🎩🐺</div>
+          <div class="ch-badges">
+            <span class="badge-type b">BLOODS</span>
+            <span class="badge-type c">CRIPS</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Motthaven Houses, Bronx</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag">Young Gunnaz 💚🐇</span>
+          <span class="tag blood">BloodHound Brims 🅱️🐺🎩</span>
+          <span class="tag crip">Paybacc Crips 🅿️💰♿</span>
+        </div>
+        <div class="ib-label">🔗 ALIANZAS</div>
+        <div class="ib-val">EBS Nation 🌎💥 · 4z Alliance 4️⃣💤 · 43rd Alliance 4️⃣3️⃣💚</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">ABG · COE · 40Block · FlyBridge · OMB · FOE · LNF · SpectWay · JAG · Cypress y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Noah Balla 🕊️ (COE) · Dip Courtz 🕊️ (COE)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Yus Gz 🐰💚</span>
+          <span class="mem">French Montana 💚🐇</span>
+          <span class="mem">AB Da Jet 🅱️🐺🎩</span>
+          <span class="mem">Blaccanese 🅿️💰♿</span>
+          <span class="mem">Sha Staccz 🅿️💰♿️</span>
+          <span class="mem">Jah EBK 🅱️🐺🎩</span>
+          <span class="mem rip">Woo Lotti 🕊️💚🐇🅿️💰♿</span>
+          <span class="mem rip">Rell Gzz 🕊️💚🐇</span>
+          <span class="mem rip">Tykeem 🕊️🅱️🐺🎩</span>
+          <span class="mem rip">Dellz 🕊️🅱️🐺🎩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 600 F$U The Nixk -->
+    <div class="gcard mixed-t" data-tags="mixed blood crip" data-search="600 fsu the nixk saint nicholas ron sleez edot baby cj dinero dreamteam">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">〽️</div>
+        <div class="ch-info">
+          <div class="ch-name">600 / F$U / The Nixk</div>
+          <div class="ch-sym">〽️🐝 · 🅱️🐺🎩 · ♨️⏰🎩 · 🦍🅱️ · ⛪ · 🤑🅱️</div>
+          <div class="ch-badges">
+            <span class="badge-type b">BLOODS</span>
+            <span class="badge-type m">MIXED</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Saint Nicholas Houses, Harlem · aka Fuck$hitUp</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag">Makk Balla Family (Rundown/1326) 〽️🐝</span>
+          <span class="tag blood">BloodHound Brims (G5) 🅱️🐺🎩</span>
+          <span class="tag blood">PrimeTime Brims ♨️⏰🎩</span>
+          <span class="tag blood">Gorilla Stone Bloods (Silverbakk) 🦍🅱️</span>
+          <span class="tag smm">$exMoneyMurda ⛪</span>
+          <span class="tag blood">93 Gangster Bloods (minoría) 🤑🅱️</span>
+        </div>
+        <div class="ib-label">🔗 ALIANZAS</div>
+        <div class="ib-val">DreamTeamBallers 🌟🏀 · 2ToThe6ix 2️⃣❌6️⃣ · GBoyz 🩸 · SaintLincoln 6️⃣✌🏽👆🏽 · GleachGang 🏆</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">LVLA/38Gang · EA/Packers · OT9/29Block · OYG/SHGTM · PoloGrounds/JBG · TrainedToGo · 4L/ABK/3U · MoneyAve · FostaVille/A-Hii y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Poncho 🕊️ (LVLA) · Henron 🕊️ (LVLA) · J.O 🕊️ (PoloGrounds) · Tank EBS 🕊️ (SHGTM/6BC) · Edot Baby 🕊️ (OYG — <em>Killed, NOT Suicide</em>)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem locked">Ron Sleez 🔐〽️🐝</span>
+          <span class="mem">SDotty B ♨️🎩🅱️</span>
+          <span class="mem locked">Ouu Ouu 🔐〽️🐝</span>
+          <span class="mem">ZaRilla 🦍🅱️</span>
+          <span class="mem">Maybach Finesse 〽️🐝</span>
+          <span class="mem">CJ Dinero ♨️⏰🎩</span>
+          <span class="mem">Pressure B ⛪</span>
+          <span class="mem rip">Midnight 🕊️〽️🐝</span>
+          <span class="mem rip">Damo 🕊️〽️🐝</span>
+          <span class="mem rip">Gottz2Go 🕊️〽️🐝</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OYG SHGTM -->
+    <div class="gcard mixed-t" data-tags="mixed blood crip trini" data-search="oyg shgtm sugarhill keem dd osama notti osama edot baby bloodie dudeylo 158 135 harlem">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🍇</div>
+        <div class="ch-info">
+          <div class="ch-name">OYG / SHGTM</div>
+          <div class="ch-sym">🍇♿ · 〽️🐝 · 🦍🅱️ · 6️⃣2️⃣♿ · 6️⃣0️⃣♿ · ⛪ · ☘️♿ · 🅱️🐺🎩 · 🍍💚 · ♨️⏰🎩</div>
+          <div class="ch-badges">
+            <span class="badge-type b">BLOODS</span>
+            <span class="badge-type c">CRIPS</span>
+            <span class="badge-type t">TRINITARIOS</span>
+            <span class="badge-type m">MIXED</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">W 158th–135th St, Harlem · OriginalYoungGangsters / SugarHillGetTheMoney</div>
+        <div class="ib-label">🧩 COMPOSICIÓN (10 sets)</div>
+        <div class="tags">
+          <span class="tag blood">Gorilla Stone Bloods (JungleBoyz/Silverbakks) 🦍🅱️</span>
+          <span class="tag crip">Grape Street Crips (97/93/103) 🍇♿</span>
+          <span class="tag">Makk Balla Family (Rundown/1326/V7) 〽️🐝</span>
+          <span class="tag smm">SexMoneyMurda (G20) ⛪</span>
+          <span class="tag crip">Rolling 60z Crips 6️⃣0️⃣♿</span>
+          <span class="tag crip">62 East Coast Crips 6️⃣2️⃣♿</span>
+          <span class="tag trini">Trinitarios (MOB) 💚🍍</span>
+          <span class="tag blood">Bloodhound Brims (G5/G2/G9) 🅱️🐺🎩</span>
+          <span class="tag crip">Rolling 30z Crips ☘️♿</span>
+          <span class="tag blood">PrimeTime Brims (Most Authentik) ♨️⏰🎩</span>
+        </div>
+        <div class="ib-label">🔗 CLIQUES</div>
+        <div class="ib-val" style="font-size:12px">Original Youngins ⭕✌ · OTOOYOGz 🅾️🅾️🅾️ · Deadys/TankDrive 💚🕊️ · Osama Boys 👳‍♀️ · Only Family Ties ⭕🇹🇫 · Country Bacc Clique 🍇🕊️ · Baby Bzz 👶🏽🐝 · Blood MafIa Family 🩸 · DottyLand 8️⃣💜</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">2MF/GuttaGng/DrewHam · PG9/TTF/FM/JBG · FOE/FBlock · 9Raq · LAB/OT4/1400 · 7ev7ide/187 · TTG/104/TerrorTown y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Matt Savv 🕊️ (2MF) · Woo Lotti 🕊️ (MHG) · Keyy9 🕊️ (40Boyz) · LeRoy 🕊️ (40Boyz) · Nu Money 🕊️ (ZooGang) · Ken Rackz 🕊️ (LAB)</div>
+        <div class="ib-label">⭐ MIEMBROS NOTABLES</div>
+        <div class="members">
+          <span class="mem locked">SugarHill Keem 🔒🦍🅱️</span>
+          <span class="mem">Kia Kaori ⭕✌️⛪</span>
+          <span class="mem locked">Bloodie 🔒〽️🐝</span>
+          <span class="mem">Dudeylo 🦍🅱️</span>
+          <span class="mem">DD Osama 〽️🐝</span>
+          <span class="mem">Jstar Balla 〽️🐝</span>
+          <span class="mem">83Baby 🍇♿</span>
+          <span class="mem">SugarHill DD 6️⃣2️⃣♿</span>
+          <span class="mem locked">OY Banga 🔒🐺🎩🅱️</span>
+          <span class="mem locked">Rundown 🔒🍇♿</span>
+          <span class="mem">MazziFor30 ⭕✌️🍀♿</span>
+          <span class="mem rip">Notti Osama 🕊️〽️🐝</span>
+          <span class="mem rip">Edot Baby 🕊️🍇♿</span>
+          <span class="mem rip">CJ Osama 🕊️🍇♿</span>
+          <span class="mem rip">Tank EBS 🕊️💚🍍</span>
+          <span class="mem rip">Country Caine 🕊️☘️♿</span>
+          <span class="mem rip">Wasca 🕊️💚🍍</span>
+          <span class="mem rip">Coso 🕊️⭕✌️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMF Hamilton -->
+    <div class="gcard mixed-t" data-tags="mixed blood crip" data-search="smf hamilton stackmoneyfamily bloodie dd osama notti 138 147 amsterdam">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">⛪</div>
+        <div class="ch-info">
+          <div class="ch-name">SMF / Hamilton</div>
+          <div class="ch-sym">⛪ · 〽️🐝 · 🦍🅱️ · 🅱️🐺🎩</div>
+          <div class="ch-badges"><span class="badge-type m">MIXED</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">W 138–147th St & Amsterdam Ave, Hamilton Heights · Subset de OY/SHGTM</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag smm">$exMoneyMurda (G20) ⛪</span>
+          <span class="tag">Makk Balla Family (Rundown/V7) 〽️🐝</span>
+          <span class="tag blood">Gorilla Stone Bloods (JungleBoyz) 🦍🅱️</span>
+          <span class="tag blood">Bloodhound Brims (G5/G2) 🅱️🐺🎩</span>
+        </div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">ZooGang/52/NuskiDrive · 2MF/GuttaGng/DrewHam · LenoxAveBoyz/OT4/1400 · FOE/FBlock · 143rd/MuggaKings · 7ev7ide/187</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Nuski Hound 🕊️ 🅱️🐺🎩</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Bloodie 〽️🐝</span>
+          <span class="mem">DD Osama 〽️🐝</span>
+          <span class="mem">DudeyLo 🦍🅱️</span>
+          <span class="mem">JStar Balla 〽️🐝</span>
+          <span class="mem">AdotFrmDaO 〽️🐝</span>
+          <span class="mem">Mel Balla 〽️🐝</span>
+          <span class="mem">Dotty 〽️🐝</span>
+          <span class="mem rip">Notti Osama 🕊️🎱Ⓜ️♿ (6BC)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6BC SixoGng -->
+    <div class="gcard mixed-t" data-tags="mixed crip trini blood" data-search="6bc sixogng 6ixblockcity notti osama bristo prince cj 160 165">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🎱</div>
+        <div class="ch-info">
+          <div class="ch-name">6BC / SixoGng</div>
+          <div class="ch-sym">🎱Ⓜ️♿ · 🍇♿ · 💚🍍 · 〽️🐝 · 🏁 · 🦍🅱️</div>
+          <div class="ch-badges">
+            <span class="badge-type c">CRIPS</span>
+            <span class="badge-type t">TRINITARIOS</span>
+            <span class="badge-type m">MIXED</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">E 160th–165th St, Bronx · aka 6ixBlockCity · 6️⃣⭕</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag">Makk Balla Family (TopOpp) 〽️🐝</span>
+          <span class="tag trini">Trinitarios (MOB) 💚🍍</span>
+          <span class="tag crip">83 Gangster Crips 🎱Ⓜ️♿</span>
+          <span class="tag">1090 Gzz 🏁</span>
+          <span class="tag crip">Grape Street Crips 🍇♿</span>
+          <span class="tag blood">Gorilla Stone Bloods 🦍🅱️</span>
+        </div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">200/Dyckman/CDG · 600/F$U/The Nixk · PoloGrounds/JBG · 2MF/GuttaGng · 9raq · TrainedToGo/Sweepers y más</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Jay6ix 🕊️ (💚🍍 / Dyckman)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">BristoDaSleeze 〽️🐝</span>
+          <span class="mem">JJ6ix 💚🍍</span>
+          <span class="mem">Prince CJ 🎱Ⓜ️♿</span>
+          <span class="mem">Ace Bklu 🎱Ⓜ️♿</span>
+          <span class="mem">Zay Rackkss 🎱Ⓜ️♿</span>
+          <span class="mem">ZDotty6ix 💚🍍</span>
+          <span class="mem">Popolits 6ix 〽️🐝</span>
+          <span class="mem rip">Notti Osama 🕊️🎱Ⓜ️♿</span>
+          <span class="mem rip">Tank EBS 🕊️💚🍍</span>
+          <span class="mem rip">AR 🕊️💚🍍</span>
+          <span class="mem rip">Jay6ix 🕊️💚🍍</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coastas 2857 RDG -->
+    <div class="gcard mixed-t" data-tags="mixed crip blood" data-search="coastas 2857 rdg rundowngang blockwork deebo sugarhill 158 155 bethune">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🌊</div>
+        <div class="ch-info">
+          <div class="ch-name">Coastas / 2857 / RDG</div>
+          <div class="ch-sym">6️⃣2️⃣♿ · 🈁♿ · 🍇♿ · 🦍🅱️ · 🅱️🎩🐺 · ⛪ · 〽️🐝 · ♨️⏰🎩</div>
+          <div class="ch-badges">
+            <span class="badge-type c">CRIPS</span>
+            <span class="badge-type b">BLOODS</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">W 158th–155th St & Bethune Gardens · Subset de OYG/SHGTM</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag crip">62 East Coast Crips 6️⃣2️⃣♿</span>
+          <span class="tag crip">66 East Coast Crips 🈁♿</span>
+          <span class="tag crip">103 Grape St Wvttz 🍇♿</span>
+          <span class="tag blood">Gorilla Stone Bloods (JungleBoyz) 🦍🅱️</span>
+          <span class="tag blood">Blood Hound Brims (G5/G2/G9) 🅱️🎩🐺</span>
+          <span class="tag smm">$exMoneyMurda (G20) ⛪</span>
+          <span class="tag">Makk Balla Family 〽️🐝</span>
+          <span class="tag blood">PrimeTime Brims ♨️⏰🎩</span>
+        </div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">PoloGrounds/JBG · 143rd/MuggaKings · COE/OGz · SevSide/700 · 800Gz/UnchiiGang · 2MF/DrewHam y más</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Blockwork ⛪</span>
+          <span class="mem locked">Deebo 🔐6️⃣2️⃣♿</span>
+          <span class="mem">YFT Sensei 6️⃣2️⃣♿</span>
+          <span class="mem">Ace Osama 🦍🅱️</span>
+          <span class="mem">Dolo Kev ♨️⏰🎩</span>
+          <span class="mem locked">RunDown 🔐🍇♿</span>
+          <span class="mem rip">Sugarhill Mel 🕊️6️⃣2️⃣♿</span>
+          <span class="mem rip">Coso 🕊️6️⃣2️⃣♿</span>
+          <span class="mem rip">Dirk 🕊️6️⃣2️⃣♿</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid1 -->
+
+  <!-- TRINITARIOS -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">TRINITARIOS SETS</span>
+    <span class="section-line"></span>
+    <span class="section-count">6 SETS</span>
+  </div>
+  <div class="gang-grid" id="grid2">
+
+    <div class="gcard trini-t" data-tags="trini" data-search="losmalocorita mlct7 malocorita uba bankz kapuchino 178 175">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🏴‍☠️</div>
+        <div class="ch-info">
+          <div class="ch-name">LosMaloCorita / MLCT7</div>
+          <div class="ch-sym">🏴‍☠️💚🍍 · 〽️7️⃣7️⃣</div>
+          <div class="ch-badges"><span class="badge-type t">TRINITARIOS</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">W 178th–175th St</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags"><span class="tag trini">MOB Trinitarios 🏴‍☠️💚🍍</span></div>
+        <div class="ib-label">🤝 ALIADOS</div>
+        <div class="ib-val ally" style="font-size:13px">E-Way · 700/TrapStarz · OED/FEB · OKB</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">6BC/6BloccCity · 700/EdenBoyz/Sie7etr3 · PoloGrounds/JBG · RecklessPistolToters/47</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">UBA Bankz 🏴‍☠️💚🍍</span>
+          <span class="mem">Kapuchino 🏴‍☠️💚🍍</span>
+          <span class="mem">Papera 🏴‍☠️💚🍍</span>
+          <span class="mem">Saoco 🏴‍☠️💚🍍</span>
+          <span class="mem">Luz Baja 🏴‍☠️💚🍍</span>
+          <span class="mem rip">Sofoke 🕊️</span>
+          <span class="mem rip">Lony 🕊️</span>
+          <span class="mem rip">Monkey 🕊️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard mixed-t" data-tags="trini crip mixed" data-search="700 trapstarz haven ave flako lito cesar 8andit 169 173">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🎱</div>
+        <div class="ch-info">
+          <div class="ch-name">700 / TrapStarz</div>
+          <div class="ch-sym">🏴‍☠️💚🍍 · 🎱Ⓜ♿</div>
+          <div class="ch-badges">
+            <span class="badge-type t">TRINITARIOS</span>
+            <span class="badge-type c">83 GC</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Haven Ave, W 173rd–169th St</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag trini">MOB Trinitarios 🏴‍☠️💚🍍</span>
+          <span class="tag crip">83 Gangster Crips 🎱Ⓜ♿</span>
+        </div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">OY/SHGTM · 6Wild · 63rd/TalibanDrilly · 165/MezzyNation · HBTL/FlyBridge · COE/OGz</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Lito 🏴‍☠️💚🍍</span>
+          <span class="mem">Flex Shisty 🏴‍☠️💚🍍</span>
+          <span class="mem">8andit 🎱Ⓜ️♿</span>
+          <span class="mem rip">Flako 🕊️</span>
+          <span class="mem rip">César 🕊️</span>
+          <span class="mem rip">OG 🕊️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard trini-t" data-tags="trini" data-search="eway e-way flesha stackz king klay voltaje coconumba7 178 174">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🏴‍☠️</div>
+        <div class="ch-info">
+          <div class="ch-name">E-Way</div>
+          <div class="ch-sym">🏴‍☠️💚🍍</div>
+          <div class="ch-badges"><span class="badge-type t">TRINITARIOS</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">W 178th–174th St</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags"><span class="tag trini">MOB Trinitarios 🏴‍☠️💚🍍</span></div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">OY/SHGTM · PoloGrounds/JBG · 6BC · 700/EdenBoyz · LMB/BoomBloxk</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Flesha Stackz 🏴‍☠️💚🍍</span>
+          <span class="mem">Voltaje77 🏴‍☠️💚🍍</span>
+          <span class="mem">CocoNumba7 🏴‍☠️💚🍍</span>
+          <span class="mem rip">King Klay 🕊️</span>
+          <span class="mem rip">Danny 🕊️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard trini-t" data-tags="trini" data-search="oed feb owneeverydollar fuckeverybody saint nicholas necio banga 183 192">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">⭕</div>
+        <div class="ch-info">
+          <div class="ch-name">OED / FEB</div>
+          <div class="ch-sym">⭕🚀 · 🏴‍☠️💚🍍</div>
+          <div class="ch-badges"><span class="badge-type t">TRINITARIOS</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">St. Nicholas Ave & W 192nd–183rd St · OwnEveryDollar / FuckEverybody</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags"><span class="tag trini">MOB Trinitarios 🏴‍☠️💚🍍</span></div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">025/NickyDrive/BlackoWorld · OY/SHGTM · PoloGrounds/JBG · 6BC · 94Gz/DrillyGang · HBTL/FlyBridge</div>
+        <div class="ib-label">🕊️ CAÍDOS</div>
+        <div class="ib-val" style="font-size:12px">Hector Cruz 🕊️ (9thSide) · Nicky 🕊️ (025)</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Banga 🏴‍☠️💚🍍</span>
+          <span class="mem">Simi Auto157 💚🍍</span>
+          <span class="mem">K Breezo 🏴‍☠️💚🍍</span>
+          <span class="mem">Lil A 🏴‍☠️💚🍍</span>
+          <span class="mem rip">Necio 🕊️</span>
+          <span class="mem rip">Trudy 🕊️</span>
+          <span class="mem rip">Dope 🕊️</span>
+          <span class="mem rip">Rotty 🕊️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard mixed-t" data-tags="trini crip mixed" data-search="200 dyckman dmf dyckmanfamily rah sleeze payso aj bandzz jay6ix necio200">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🍍</div>
+        <div class="ch-info">
+          <div class="ch-name">200 / Dyckman / DMF</div>
+          <div class="ch-sym">🍍💚 · ⛪️ · 〽️🐝 · 6️⃣0️⃣♿️ · 2️⃣0️⃣♿</div>
+          <div class="ch-badges">
+            <span class="badge-type t">TRINITARIOS</span>
+            <span class="badge-type c">CRIPS</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Dyckman Houses, Manhattan · DyckManFamily</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag trini">Trinitarios (MOB) 🍍💚</span>
+          <span class="tag smm">$exMoneyMurda ⛪</span>
+          <span class="tag">Makk Balla Family (FastLyfe/Rundown) 〽️🐝</span>
+          <span class="tag crip">Rollin' 60z Crips 6️⃣0️⃣♿️</span>
+          <span class="tag crip">Rollin' 20z Crips (minoría) 2️⃣0️⃣♿</span>
+        </div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">025/NickyDrive · 600/F$U/The Nixk · 6BC · 2MF/GuttaGng · TrainedToGo · COE/OGz y más</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem">Rah Sleeze 〽️🐝</span>
+          <span class="mem">AJ Bandzz 〽️🐝</span>
+          <span class="mem">Payso B 〽️🐝</span>
+          <span class="mem">SticcyLocc 2️⃣0️⃣♿</span>
+          <span class="mem">Necio200 🍍💚</span>
+          <span class="mem">22GreenDot 🍍💚</span>
+          <span class="mem rip">Jay6ix 🕊️💚🍍</span>
+          <span class="mem rip">Bandos 🕊️💚🍍</span>
+          <span class="mem rip">Piro 🕊️🍍💚</span>
+          <span class="mem rip">A Sav 🕊️🍍💚</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard mixed-t" data-tags="mixed crip blood" data-search="lvla 38gang lehman village jah drillz surge poncho henron">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">✌🏾</div>
+        <div class="ch-info">
+          <div class="ch-name">LVLA / 38Gng</div>
+          <div class="ch-sym">✌🏾🎱🎯 · 💎♿️ · 🅱️🐺🎩 · ⛪️</div>
+          <div class="ch-badges">
+            <span class="badge-type c">CRIPS</span>
+            <span class="badge-type b">BRIMS</span>
+          </div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📍 UBICACIÓN</div>
+        <div class="ib-val">Lehman Village, Bronx</div>
+        <div class="ib-label">🧩 COMPOSICIÓN</div>
+        <div class="tags">
+          <span class="tag crip">280 Gangsta Crips ✌🏾🎱🎯</span>
+          <span class="tag crip">823 Get Straight Cash Crips 💎♿</span>
+          <span class="tag smm">$exMoneyMurda (G20) ⛪</span>
+          <span class="tag blood">BloodHound Brims (G5) 🅱️🐺🎩</span>
+        </div>
+        <div class="ib-label">🔗 ALIANZAS</div>
+        <div class="ib-val">Do Hitz Gang 🎯💥 · DizzleGang · ChaseDownGang ❤️💙</div>
+        <div class="ib-label">⚔️ OPPS</div>
+        <div class="ib-val opp" style="font-size:12px">WashMobb/SammyGang · FloxkedOutGang/TaftGang · FostaVille/A-Hii · 1040 JMB · EA/Packers · TresBlock · 600/St. Nick y más</div>
+        <div class="ib-label">⭐ MIEMBROS</div>
+        <div class="members">
+          <span class="mem locked">Jah Drillz 🔐✌🏾🎱🎯</span>
+          <span class="mem">Surge Rollaxk ⛪</span>
+          <span class="mem">DeeDotDoH!ts 💎♿</span>
+          <span class="mem">Maxx Payne ✌🏾🎱🎯</span>
+          <span class="mem">Porter Hound 🅱️🐺🎩</span>
+          <span class="mem locked">Dirty Red 🔐⛪</span>
+          <span class="mem rip">LA 🕊️✌🏾🎱🎯</span>
+          <span class="mem rip">Snowman 🕊️✌🏾🎱🎯</span>
+          <span class="mem rip">Henron 🕊️✌🏾🎱🎯</span>
+          <span class="mem rip">38/Poncho 🕊️✌🏾🎱🎯</span>
+          <span class="mem rip">Dizzle LoC 🕊️🍊♿</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid2 -->
+
+  <!-- FOUNDATIONAL -->
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">GANGS MADRE — FOUNDATIONAL</span>
+    <span class="section-line"></span>
+    <span class="section-count">4 SETS</span>
+  </div>
+  <div class="gang-grid" id="grid3">
+
+    <div class="gcard blood-t" data-tags="blood" data-search="smm sexmoneymurda selfmademillionaires peter pistol pete soundview bronx 1993 subsets">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">⛪</div>
+        <div class="ch-info">
+          <div class="ch-name">$MM / $exMoneyMurda</div>
+          <div class="ch-sym">⛪ · 💒 · 😍💰🔫 · ⚡〽〽</div>
+          <div class="ch-badges"><span class="badge-type b">BLOODS</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📅 FUNDACIÓN</div>
+        <div class="ib-val">3 de julio de 1993 — Soundview, Bronx</div>
+        <div class="ib-label">👑 FUNDADOR</div>
+        <div class="ib-val"><span class="mem king">Peter "Pistol Pete" Rollaxk 🔐 👑⛪</span></div>
+        <div class="ib-label">ℹ️ HISTORIA</div>
+        <div class="ib-val">Estuvieron en UBN (🌎🩸) pero se rebelaron y se fueron independientes.</div>
+        <div class="ib-label">🤝 ALIADOS</div>
+        <div class="ib-val ally" style="font-size:13px">G$B/Gorilla $tone Bloods 🦍🅱 · 93 Gangster Bloods 🤑🅱️ · PrimeTime Brims 🎩⏰🅱 · Blood Stone Villians 🖖🏾💎😈</div>
+        <div class="ib-label">⚔️ ENEMIGOS</div>
+        <div class="ib-val opp" style="font-size:12px">Patria/Trinitarios 💚🍍 · YGz/Young Gunnaz 🐰💚 · Harlem 30z Crips 🍀♿ · WildCard Crips 🚾🃏♿</div>
+        <div class="ib-label">🔀 SUBSETS ACTIVOS</div>
+        <div class="tags"><span class="tag smm">45 WorldWide ⛪️4️⃣5️⃣✊🏿🔥</span></div>
+        <div class="ib-label">💀 SUBSETS FADED</div>
+        <div class="ib-val" style="font-size:12px">G9 $MM · 250 $MM · 252 $MM · 95 LyfeStyle · GOE$MM · Black Rose Clique · G47 · G20 · G19</div>
+      </div>
+    </div>
+
+    <div class="gcard blood-t" data-tags="blood" data-search="g shyne bloods gkb gangster killer bloods corey king rikers 1996 ubn">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">☀️</div>
+        <div class="ch-info">
+          <div class="ch-name">G Shyne Bloods / GKB</div>
+          <div class="ch-sym">☀️🅱️ · 😈🎯🅱️</div>
+          <div class="ch-badges"><span class="badge-type b">BLOODS · UBN</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📅 FUNDACIÓN</div>
+        <div class="ib-val">16 de febrero de 1996 — Rikers Island</div>
+        <div class="ib-label">👑 FUNDADOR</div>
+        <div class="ib-val"><span class="mem king">Corey King 🔐 ☀️🅱️ 👑</span></div>
+        <div class="ib-label">🔗 ALIANZA NACIONAL</div>
+        <div class="ib-val">UnitedBloodNation/UBN 🌎🩸</div>
+        <div class="ib-label">🤝 ALIADOS</div>
+        <div class="ib-val ally" style="font-size:13px">G$B 🦍🅱️ · 1090Gz 🏁🖤 · $exMoneyMurda ⛪ · 93 Gangster Bloods 🤑🅱️ · PrimeTime Brims · Blood Stone Villians</div>
+        <div class="ib-label">⚔️ ENEMIGOS</div>
+        <div class="ib-val opp" style="font-size:12px">Rolling 60z Crips · 83 Gangster Crips · YGz/Young Gunnaz · Trinitarios · Harlem 30z Crips · WildCard 90z Crips</div>
+      </div>
+    </div>
+
+    <div class="gcard blood-t" data-tags="blood" data-search="93 gangster bloods bba 9tr3y billy bad ass ntg deadeye dizzy rikers 1993">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🤑</div>
+        <div class="ch-info">
+          <div class="ch-name">93 Gangster Bloods</div>
+          <div class="ch-sym">🤑🅱️ · 9️⃣3️⃣🅱️ · BBA · NTG</div>
+          <div class="ch-badges"><span class="badge-type b">BLOODS · UBN</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📅 FUNDACIÓN</div>
+        <div class="ib-val">16 de julio de 1993 — Rikers Island</div>
+        <div class="ib-label">👑 FUNDADORES</div>
+        <div class="ib-val">
+          <span class="mem king">DeadEye 🔐🤑🅱️</span>
+          <span class="mem king">Dizzy 🔐🤑🅱️</span>
+          <span class="mem king">Tanklend 🔐🤑🅱️</span>
+        </div>
+        <div class="ib-label">🔗 ALIANZA</div>
+        <div class="ib-val">UnitedBloodNation/UBN 🌎🩸</div>
+        <div class="ib-label">⚔️ ENEMIGOS</div>
+        <div class="ib-val opp" style="font-size:12px">Rolling 60z Crips · YGz/Young Gunnaz · Trinitarios · Harlem 30z Crips · WildCard 90z Crips</div>
+        <div class="ib-label">🔀 SUBSETS</div>
+        <div class="tags">
+          <span class="tag blood">18Tr3y Gangster Blood 1️⃣8️⃣3️⃣🅱️</span>
+          <span class="tag blood">79Tr3y Gangster Blood 7️⃣9️⃣3️⃣🅱️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard blood-t" data-tags="blood" data-search="gorilla stone bloods gsb falayos apes rillas dwight dick wolf rikers 2004">
+      <div class="ch" onclick="tog(this)">
+        <div class="ch-icon">🦍</div>
+        <div class="ch-info">
+          <div class="ch-name">G$B / Gorilla Stone Bloods</div>
+          <div class="ch-sym">🦍🅱️ · 🦍🪨🅱️ · Falayos / Apes / Rillas</div>
+          <div class="ch-badges"><span class="badge-type b">BLOODS · UGSN</span></div>
+        </div>
+        <span class="ch-arrow">▼</span>
+      </div>
+      <div class="cb">
+        <div class="ib-label">📅 FUNDACIÓN</div>
+        <div class="ib-val">2004 — Rikers Island (ex-Blood Stone Villians)</div>
+        <div class="ib-label">👑 FUNDADOR</div>
+        <div class="ib-val"><span class="mem king">Dwight "Dick Wolf" Reid 👑🦍🅱️</span></div>
+        <div class="ib-label">🔗 ALIANZA</div>
+        <div class="ib-val">UGSN / Untouchable Gorilla Stone Nation 🦍🪨🌎</div>
+        <div class="ib-label">🤝 ALIADOS</div>
+        <div class="ib-val ally" style="font-size:13px">Blood Stone Villains 😈💎🖖🏾 · 93 Gangster Bloods 🤑🩸 · G-Shine Bloods ☀️🅱️ · 1090 Gzz 🏁🖤 · 59 PrimeTimeBrim 5️⃣9️⃣🎩</div>
+        <div class="ib-label">⚔️ ENEMIGOS</div>
+        <div class="ib-val opp" style="font-size:12px">MBF/Makk Balla Family 〽🐝 · 83 Gangsta Crips 🎱Ⓜ️♿️ · WildCard Crips 🚾🃏♿ · Patria/Popotes 💚🍍 · YGz/Young Gunnaz 🐰💚</div>
+        <div class="ib-label">🔀 SUBSETS</div>
+        <div class="tags">
+          <span class="tag blood">Silverbakks 🦾🦍🅱️</span>
+          <span class="tag blood">BallOut 🏀🦍🅱️</span>
+          <span class="tag blood">JungleBoyz 🌴🦍🅱️</span>
+          <span class="tag blood">BuggatiBoyz 🏎🦍🅱️</span>
+          <span class="tag blood">Insane ⚡🦍🅱️</span>
+          <span class="tag blood">BSGG 🦍🅱️</span>
+          <span class="tag blood">MoneyGang 💸🦍🅱️</span>
+          <span class="tag blood">ViewSideBoyz 🔊🦍🅱️</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid3 -->
+
+  <!-- ═══════════════════════════════════════
+       COMMENTS
+  ═══════════════════════════════════════ -->
+  <div id="comments-section">
+    <div class="comments-title">COMENTARIOS / REPORTES</div>
+    <div class="comments-sub">// REPORTAR ERRORES · AGREGAR INFO · SUGERIR GANGS //</div>
+
+    <div class="cform">
+      <div class="cform-hint">⚠️ Los comentarios son públicos. Para agregar una gang completa, ve al panel de Admin (si tienes acceso).</div>
+      <div class="cform-row">
+        <input type="text" id="c-name" placeholder="Tu nombre / alias" style="flex:1">
+        <select id="c-type" style="flex:1;min-width:160px;">
+          <option value="reporte">🐛 Reporte de error</option>
+          <option value="info">ℹ️ Agregar información</option>
+          <option value="nueva">➕ Sugerir nueva gang</option>
+          <option value="general">💬 Comentario general</option>
+        </select>
+      </div>
+      <textarea id="c-text" placeholder="Escribe tu comentario, corrección o información aquí..."></textarea>
+      <br>
+      <button class="submit-btn" onclick="submitComment()">ENVIAR COMENTARIO</button>
+    </div>
+
+    <div id="comment-list"></div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- ═══════════════ ADMIN OVERLAY ═══════════════ -->
+<div id="admin-overlay">
+  <div id="admin-panel">
+    <div class="admin-head">
+      <div class="admin-title">⚙ PANEL ADMIN</div>
+      <button class="admin-close" onclick="closeAdmin()">✕ CERRAR</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- LOGIN -->
+      <div id="admin-login">
+        <div class="admin-section-title">ACCESO RESTRINGIDO</div>
+        <div class="admin-field">
+          <label>CONTRASEÑA DE ADMIN</label>
+          <input type="password" id="admin-pw" placeholder="Ingresa contraseña..." onkeydown="if(event.key==='Enter')checkAdminPw()">
+        </div>
+        <div id="login-err" style="color:var(--red);font-family:'Share Tech Mono',monospace;font-size:11px;margin-bottom:10px;display:none">✕ Contraseña incorrecta</div>
+        <button class="admin-btn" onclick="checkAdminPw()">ENTRAR</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="admin-dash">
+        <div class="admin-tabs">
+          <button class="atab on" onclick="switchTab('comments')">COMENTARIOS</button>
+          <button class="atab" onclick="switchTab('gangs')">AGREGAR GANG</button>
+          <button class="atab" onclick="switchTab('ranks')">RANGOS</button>
+          <button class="atab" onclick="switchTab('site')">SITIO</button>
+        </div>
+
+        <!-- TAB: COMMENTS -->
+        <div class="admin-tab-content on" id="tab-comments">
+          <div class="admin-section-title">MODERACIÓN DE COMENTARIOS</div>
+          <div id="mod-comment-list">
+            <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim)">Cargando comentarios...</div>
+          </div>
+        </div>
+
+        <!-- TAB: ADD GANG -->
+        <div class="admin-tab-content" id="tab-gangs">
+          <div class="admin-section-title">AGREGAR NUEVA GANG</div>
+          <div class="admin-field">
+            <label>NOMBRE DEL SET</label>
+            <input type="text" id="ng-name" placeholder="Ej: 900/TrapKings">
+          </div>
+          <div class="admin-field">
+            <label>SÍMBOLOS / EMOJIS</label>
+            <input type="text" id="ng-sym" placeholder="Ej: 💚🐇 · 🅱️🐺🎩">
+          </div>
+          <div class="admin-field">
+            <label>TIPO</label>
+            <select id="ng-type">
+              <option value="blood">Bloods</option>
+              <option value="crip">Crips</option>
+              <option value="trini">Trinitarios</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label>UBICACIÓN</label>
+            <input type="text" id="ng-loc" placeholder="Ej: 188th St, Bronx">
+          </div>
+          <div class="admin-field">
+            <label>COMPOSICIÓN</label>
+            <textarea id="ng-comp" placeholder="Ej: BloodHound Brims 🅱️🐺🎩&#10;Young Gunnaz 💚🐇"></textarea>
+          </div>
+          <div class="admin-field">
+            <label>ALIADOS</label>
+            <input type="text" id="ng-ally" placeholder="Ej: GMG, 800, RPT y más">
+          </div>
+          <div class="admin-field">
+            <label>OPPS</label>
+            <input type="text" id="ng-opp" placeholder="Ej: OKB, FIP, SB y más">
+          </div>
+          <div class="admin-field">
+            <label>MIEMBROS NOTABLES</label>
+            <textarea id="ng-mem" placeholder="Ej: Jankiel 😈, Lil Bague 😈&#10;Tokyo 808 🕊️"></textarea>
+          </div>
+          <button class="admin-btn blue" onclick="addGangFromAdmin()">➕ AGREGAR AL DATABASE</button>
+        </div>
+
+        <!-- TAB: RANKS -->
+        <div class="admin-tab-content" id="tab-ranks">
+          <div class="admin-section-title">SISTEMA DE RANGOS</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim2);margin-bottom:20px;line-height:2">
+            Los rangos se asignan manualmente por el Owner para controlar quién puede moderar comentarios.<br>
+            Cambia el rango de usuarios en los comentarios aquí.
+          </div>
+          <div class="rank-list" id="rank-list-container">
+            <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim)">Sin usuarios registrados aún.</div>
+          </div>
+          <br>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--dim);line-height:2">
+            🔴 <strong style="color:var(--red)">OWNER</strong> — Acceso total. Solo Wesss (⭕🚀/Ⓜ️⭕🅱️)<br>
+            🟡 <strong style="color:var(--gold)">ADMIN</strong> — Puede eliminar comentarios, agregar gangs<br>
+            🔵 <strong style="color:var(--cyan)">MOD</strong> — Puede eliminar comentarios<br>
+            ⚪ <strong style="color:var(--dim2)">USER</strong> — Solo puede comentar
+          </div>
+        </div>
+
+        <!-- TAB: SITE -->
+        <div class="admin-tab-content" id="tab-site">
+          <div class="admin-section-title">CONFIGURACIÓN DEL SITIO</div>
+          <div class="admin-field">
+            <label>MENSAJE DEL BANNER (ticker)</label>
+            <input type="text" id="site-ticker" value="NYC GANG DATABASE — INFORMATIONAL ONLY">
+          </div>
+          <div class="admin-field">
+            <label>CONTRASEÑA ADMIN (cambiar)</label>
+            <input type="password" id="new-pw" placeholder="Nueva contraseña...">
+          </div>
+          <button class="admin-btn" onclick="saveSiteSettings()">GUARDAR CAMBIOS</button>
+          <br><br>
+          <div class="admin-section-title">STATS</div>
+          <div id="admin-stats" style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--dim2);line-height:2.2"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="fb-name">NYC·DB</div>
+      <div class="fb-owner">by Wesss (⭕🚀/Ⓜ️⭕🅱️)</div>
+      <div class="fb-sub">
+        NYC Gang Database v2.0<br>
+        GitHub · Open Source<br>
+        Informational / Educational Purpose
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">NAVEGACIÓN</div>
+      <a class="footer-link" onclick="document.getElementById('gangs-section').scrollIntoView({behavior:'smooth'})">📁 Gangs Database</a>
+      <a class="footer-link" onclick="document.getElementById('comments-section').scrollIntoView({behavior:'smooth'})">💬 Comentarios</a>
+      <a class="footer-link" onclick="openAdmin()">⚙️ Panel Admin</a>
+    </div>
+    <div>
+      <div class="footer-col-title">LEYENDA EMOJIS</div>
+      <div class="footer-link" style="cursor:default">🕊️ = Fallen / Caído</div>
+      <div class="footer-link" style="cursor:default">🔐/🔒 = Incarcerated / Preso</div>
+      <div class="footer-link" style="cursor:default">👑 = Founder / Fundador</div>
+      <div class="footer-link" style="cursor:default">〽️🐝 = Makk Balla Family</div>
+      <div class="footer-link" style="cursor:default">🅱️🐺🎩 = Bloodhound Brims</div>
+      <div class="footer-link" style="cursor:default">🦍🅱️ = Gorilla Stone Bloods</div>
+      <div class="footer-link" style="cursor:default">⛪ = $exMoneyMurda</div>
+      <div class="footer-link" style="cursor:default">💚🍍 = Trinitarios</div>
+    </div>
+  </div>
+  <div class="copyright-bar">
+    <div class="copyright-text">
+      © 2024–2025 <strong>Wesss (⭕🚀/Ⓜ️⭕🅱️)</strong> — NYC Gang Database. Todos los derechos reservados.<br>
+      Este contenido es de carácter <strong>informativo/educativo</strong>. Reproducción sin permiso del autor prohibida.
+    </div>
+    <div class="copyright-badges">
+      <span class="cpbadge">© COPYRIGHT</span>
+      <span class="cpbadge">INFORMATIONAL ONLY</span>
+      <span class="cpbadge">NYC · 2024</span>
+      <span class="cpbadge">GITHUB REPO</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script>
+/* ─── CANVAS BACKGROUND ─── */
+(function(){
+  const c = document.getElementById('bg-canvas');
+  const ctx = c.getContext('2d');
+  let W, H, pts = [];
+
+  function resize(){ W=c.width=innerWidth; H=c.height=innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function mkPt(){
+    return {
+      x: Math.random()*W, y: Math.random()*H,
+      vx: (Math.random()-.5)*.3,
+      vy: (Math.random()-.5)*.3,
+      r: Math.random()*1.5+.5,
+      a: Math.random()
+    };
+  }
+  for(let i=0;i<60;i++) pts.push(mkPt());
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle = 'rgba(30,30,50,.4)';
+    ctx.lineWidth = 1;
+    for(let x=0;x<W;x+=80){
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    }
+    for(let y=0;y<H;y+=80){
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+    // particles
+    pts.forEach(p=>{
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1;
+      if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(230,57,70,${p.a*.4})`;
+      ctx.fill();
+    });
+    // connections
+    pts.forEach((a,i)=>{
+      pts.slice(i+1).forEach(b=>{
+        const d = Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<120){
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle = `rgba(230,57,70,${.12*(1-d/120)})`;
+          ctx.lineWidth = .5;
+          ctx.stroke();
+        }
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── TOGGLE CARD ─── */
+function tog(el){
+  const card = el.closest('.gcard');
+  // close others
+  document.querySelectorAll('.gcard.open').forEach(c=>{ if(c!==card) c.classList.remove('open'); });
+  card.classList.toggle('open');
+}
+
+/* ─── SEARCH ─── */
+document.getElementById('searchInput').addEventListener('input', function(){
+  const q = this.value.toLowerCase().trim();
+  filterGangs(q, activeFilter);
+});
+
+let activeFilter = 'all';
+
+document.querySelectorAll('.filt').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.filt').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on');
+    activeFilter = this.dataset.f;
+    filterGangs(document.getElementById('searchInput').value.toLowerCase().trim(), activeFilter);
+  });
+});
+
+function filterGangs(q, f){
+  const all = document.querySelectorAll('.gcard');
+  let visible = 0;
+  all.forEach(card=>{
+    const text = (card.dataset.search||'') + ' ' + card.innerText.toLowerCase();
+    const tags = card.dataset.tags||'';
+    const matchF = f==='all' || tags.includes(f);
+    const matchQ = !q || text.includes(q);
+    const show = matchF && matchQ;
+    card.classList.toggle('hidden', !show);
+    if(show) visible++;
+  });
+  document.getElementById('result-count').textContent = `${visible} sets`;
+}
+
+filterGangs('','all');
+
+/* ─── TOAST ─── */
+function toast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (err?' err':'');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{ t.classList.remove('show','err'); }, 3200);
+}
+
+/* ─── SMOOTH SCROLL ─── */
+function scrollTo(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+/* ─── COMMENTS ─── */
+let comments = JSON.parse(localStorage.getItem('nycdb_comments')||'[]');
+const RANKS = JSON.parse(localStorage.getItem('nycdb_ranks')||'{}');
+
+// Seed default owner comment
+if(!comments.find(c=>c.id==='owner-seed')){
+  comments.unshift({
+    id: 'owner-seed',
+    name: 'Wesss (⭕🚀/Ⓜ️⭕🅱️)',
+    rank: 'owner',
+    type: 'general',
+    text: '👑 Bienvenidos al NYC Gang Database. Esta página es solo informativa/educativa. Si ven algún error o quieren agregar información, dejen su comentario abajo. — Wesss',
+    time: new Date().toISOString()
+  });
+  saveComments();
+}
+
+function saveComments(){ localStorage.setItem('nycdb_comments', JSON.stringify(comments)); }
+
+function getRank(name){
+  if(name.toLowerCase().includes('wesss')) return 'owner';
+  return RANKS[name] || 'user';
+}
+
+function rankLabel(rank){
+  const map = { owner:'rank-owner', admin:'rank-admin', mod:'rank-mod', user:'rank-user' };
+  const labels = { owner:'👑 OWNER', admin:'⭐ ADMIN', mod:'🛡 MOD', user:'USER' };
+  return `<span class="rank-badge ${map[rank]||'rank-user'}">${labels[rank]||'USER'}</span>`;
+}
+
+function typeLabel(type){
+  const map = {
+    reporte: '🐛 ERROR',
+    info: 'ℹ️ INFO',
+    nueva: '➕ SUGERENCIA',
+    general: '💬 GENERAL'
+  };
+  return map[type]||type;
+}
+
+function renderComments(){
+  const el = document.getElementById('comment-list');
+  if(!comments.length){ el.innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--dim);padding:20px 0">No hay comentarios aún.</div>'; return; }
+  el.innerHTML = comments.map((c,i)=>`
+    <div class="comment-card ${c.rank==='owner'?'owner-com':c.rank==='admin'?'admin-com':c.rank==='mod'?'mod-com':''}">
+      <div class="cc-header">
+        <div class="cc-name">${escHtml(c.name)}</div>
+        ${rankLabel(c.rank)}
+        <span class="cc-type">${typeLabel(c.type)}</span>
+        <span class="cc-time">${fmtTime(c.time)}</span>
+      </div>
+      <div class="cc-text">${escHtml(c.text)}</div>
+      ${isAdmin()?`<button class="cc-delete" onclick="deleteComment(${i})" style="display:inline-block">✕ ELIMINAR</button>`:''}
+    </div>
+  `).join('');
+}
+
+function fmtTime(iso){
+  try{
+    const d=new Date(iso);
+    return d.toLocaleDateString('es-US',{day:'2-digit',month:'short',year:'numeric'});
+  }catch(e){ return ''; }
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function submitComment(){
+  const name = document.getElementById('c-name').value.trim();
+  const type = document.getElementById('c-type').value;
+  const text = document.getElementById('c-text').value.trim();
+  if(!name){ toast('Ingresa tu nombre.', true); return; }
+  if(!text){ toast('Escribe tu comentario.', true); return; }
+  const rank = getRank(name);
+  comments.push({ id: Date.now()+'', name, rank, type, text, time: new Date().toISOString() });
+  saveComments();
+  document.getElementById('c-name').value='';
+  document.getElementById('c-text').value='';
+  renderComments();
+  renderModComments();
+  toast('✓ Comentario enviado');
+  document.getElementById('comments-section').scrollIntoView({behavior:'smooth'});
+}
+
+function deleteComment(i){
+  comments.splice(i,1);
+  saveComments();
+  renderComments();
+  renderModComments();
+  toast('✓ Comentario eliminado');
+}
+
+renderComments();
+
+/* ─── ADMIN ─── */
+let ADMIN_PW = localStorage.getItem('nycdb_pw') || 'wesss2024';
+let adminIn = false;
+
+function isAdmin(){ return adminIn; }
+
+function openAdmin(){
+  document.getElementById('admin-overlay').classList.add('open');
+  document.getElementById('admin-login').style.display = adminIn?'none':'block';
+  document.getElementById('admin-dash').style.display = adminIn?'block':'none';
+  if(adminIn){ renderModComments(); renderAdminStats(); renderRankList(); }
+}
+function closeAdmin(){ document.getElementById('admin-overlay').classList.remove('open'); }
+
+document.getElementById('admin-overlay').addEventListener('click', function(e){
+  if(e.target===this) closeAdmin();
+});
+
+function checkAdminPw(){
+  const pw = document.getElementById('admin-pw').value;
+  if(pw===ADMIN_PW){
+    adminIn=true;
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-dash').style.display='block';
+    document.getElementById('login-err').style.display='none';
+    renderModComments(); renderAdminStats(); renderRankList();
+    toast('✓ Bienvenido, Admin');
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('admin-pw').value='';
+  }
+}
+
+/* Admin tabs */
+function switchTab(id){
+  document.querySelectorAll('.atab').forEach((t,i)=>{
+    const tabs=['comments','gangs','ranks','site'];
+    t.classList.toggle('on', tabs[i]===id);
+  });
+  document.querySelectorAll('.admin-tab-content').forEach(c=>c.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  if(id==='comments') renderModComments();
+  if(id==='ranks') renderRankList();
+  if(id==='site') renderAdminStats();
+}
+
+function renderModComments(){
+  const el=document.getElementById('mod-comment-list');
+  if(!comments.length){ el.innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--dim)">Sin comentarios.</div>'; return; }
+  el.innerHTML=`<table class="mod-table">
+    <tr><th>Nombre</th><th>Rango</th><th>Tipo</th><th>Texto</th><th>Acc.</th></tr>
+    ${comments.map((c,i)=>`<tr>
+      <td style="color:var(--white)">${escHtml(c.name)}</td>
+      <td>${rankLabel(c.rank)}</td>
+      <td style="font-size:11px">${typeLabel(c.type)}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(c.text)}</td>
+      <td><button class="mod-action del" onclick="deleteComment(${i})">DEL</button></td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+function renderAdminStats(){
+  document.getElementById('admin-stats').innerHTML=`
+    TOTAL COMENTARIOS: <strong style="color:var(--gold)">${comments.length}</strong><br>
+    TOTAL GANGS: <strong style="color:var(--gold)">20</strong><br>
+    CONTRASEÑA ADMIN: <strong style="color:var(--gold)">●●●●●●●●</strong><br>
+    OWNER: <strong style="color:var(--red)">Wesss (⭕🚀/Ⓜ️⭕🅱️)</strong>
+  `;
+}
+
+function renderRankList(){
+  const names = [...new Set(comments.map(c=>c.name))];
+  const el = document.getElementById('rank-list-container');
+  if(!names.length){ el.innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:11px;color:var(--dim)">Sin usuarios aún.</div>'; return; }
+  el.innerHTML = names.map(n=>`
+    <div class="rank-row">
+      <div class="rank-row-name">${escHtml(n)}</div>
+      ${rankLabel(getRank(n))}
+      <select class="rank-select" onchange="setRank('${escHtml(n)}', this.value)">
+        <option value="user" ${(RANKS[n]||'user')==='user'?'selected':''}>User</option>
+        <option value="mod"  ${RANKS[n]==='mod'?'selected':''}>Mod</option>
+        <option value="admin" ${RANKS[n]==='admin'?'selected':''}>Admin</option>
+      </select>
+    </div>
+  `).join('');
+}
+
+function setRank(name, rank){
+  RANKS[name]=rank;
+  localStorage.setItem('nycdb_ranks', JSON.stringify(RANKS));
+  // update existing comments
+  comments.forEach(c=>{ if(c.name===name) c.rank=rank; });
+  saveComments();
+  renderComments();
+  renderModComments();
+  renderRankList();
+  toast(`✓ Rango de ${name} → ${rank}`);
+}
+
+function saveSiteSettings(){
+  const pw = document.getElementById('new-pw').value.trim();
+  if(pw){ ADMIN_PW=pw; localStorage.setItem('nycdb_pw',pw); }
+  toast('✓ Configuración guardada');
+}
+
+/* Add gang from admin */
+let adminGangs = JSON.parse(localStorage.getItem('nycdb_custom_gangs')||'[]');
+
+function addGangFromAdmin(){
+  const name = document.getElementById('ng-name').value.trim();
+  const sym  = document.getElementById('ng-sym').value.trim();
+  const type = document.getElementById('ng-type').value;
+  const loc  = document.getElementById('ng-loc').value.trim();
+  const comp = document.getElementById('ng-comp').value.trim();
+  const ally = document.getElementById('ng-ally').value.trim();
+  const opp  = document.getElementById('ng-opp').value.trim();
+  const mem  = document.getElementById('ng-mem').value.trim();
+  if(!name){ toast('Ingresa nombre del set.', true); return; }
+
+  const gang = { name, sym, type, loc, comp, ally, opp, mem, id: Date.now()+'' };
+  adminGangs.push(gang);
+  localStorage.setItem('nycdb_custom_gangs', JSON.stringify(adminGangs));
+  renderCustomGangs();
+
+  // clear fields
+  ['ng-name','ng-sym','ng-loc','ng-ally','ng-opp'].forEach(id=>document.getElementById(id).value='');
+  ['ng-comp','ng-mem'].forEach(id=>document.getElementById(id).value='');
+  toast('✓ Gang agregada al database');
+  closeAdmin();
+}
+
+function renderCustomGangs(){
+  if(!adminGangs.length) return;
+  let section = document.getElementById('custom-section');
+  if(!section){
+    section = document.createElement('div');
+    section.id='custom-section';
+    document.getElementById('app').insertBefore(section, document.getElementById('comments-section'));
+  }
+
+  const typeMap = { blood:'blood-t', crip:'crip-t', trini:'trini-t', mixed:'mixed-t' };
+  const badgeMap = { blood:'b', crip:'c', trini:'t', mixed:'m' };
+  const labelMap = { blood:'BLOODS', crip:'CRIPS', trini:'TRINITARIOS', mixed:'MIXED' };
+
+  section.innerHTML=`
+    <div class="section-header">
+      <span class="section-num">+</span>
+      <span class="section-title">GANGS AGREGADAS</span>
+      <span class="section-line"></span>
+      <span class="section-count">${adminGangs.length} SETS</span>
+    </div>
+    <div class="gang-grid">
+      ${adminGangs.map(g=>`
+        <div class="gcard ${typeMap[g.type]||'mixed-t'}" data-tags="${g.type}" data-search="${escHtml(g.name.toLowerCase())} ${escHtml((g.mem||'').toLowerCase())}">
+          <div class="ch" onclick="tog(this)">
+            <div class="ch-icon">📋</div>
+            <div class="ch-info">
+              <div class="ch-name">${escHtml(g.name)}</div>
+              <div class="ch-sym">${escHtml(g.sym)}</div>
+              <div class="ch-badges"><span class="badge-type ${badgeMap[g.type]||'m'}">${labelMap[g.type]||'MIXED'}</span></div>
+            </div>
+            <span class="ch-arrow">▼</span>
+          </div>
+          <div class="cb">
+            ${g.loc?`<div class="ib-label">📍 UBICACIÓN</div><div class="ib-val">${escHtml(g.loc)}</div>`:''}
+            ${g.comp?`<div class="ib-label">🧩 COMPOSICIÓN</div><div class="ib-val">${escHtml(g.comp).replace(/\n/g,'<br>')}</div>`:''}
+            ${g.ally?`<div class="ib-label">🤝 ALIADOS</div><div class="ib-val ally">${escHtml(g.ally)}</div>`:''}
+            ${g.opp?`<div class="ib-label">⚔️ OPPS</div><div class="ib-val opp">${escHtml(g.opp)}</div>`:''}
+            ${g.mem?`<div class="ib-label">⭐ MIEMBROS</div><div class="members">${escHtml(g.mem).split('\n').map(m=>`<span class="mem">${m}</span>`).join('')}</div>`:''}
+            ${adminIn?`<button class="admin-btn danger" style="font-size:13px;padding:6px 14px;margin-top:10px" onclick="deleteCustomGang('${g.id}')">✕ ELIMINAR</button>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function deleteCustomGang(id){
+  adminGangs = adminGangs.filter(g=>g.id!==id);
+  localStorage.setItem('nycdb_custom_gangs', JSON.stringify(adminGangs));
+  renderCustomGangs();
+  toast('✓ Gang eliminada');
+}
+
+renderCustomGangs();
+</script>
+</body>
+</html>
